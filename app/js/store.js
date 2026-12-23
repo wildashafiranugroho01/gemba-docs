@@ -18,7 +18,7 @@ export async function init() {
 
 /** Ambil perubahan sejak penarikan terakhir. full=true mengambil ulang semuanya. */
 export async function pull({ full = false } = {}) {
-  if (S.pulling) return false;
+  if (S.pulling || !getLogin()) return false;
   S.pulling = true; emit('pull');
   try {
     const since = full ? '' : (await db.kvGet('since')) || '';

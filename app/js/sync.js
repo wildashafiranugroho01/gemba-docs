@@ -6,7 +6,7 @@
  * - Server bersifat idempotent (ID dibuat di HP), jadi kiriman ganda tidak membuat data ganda.
  * Catatan iPhone: iOS tidak menjalankan pengiriman di latar belakang; antrean jalan saat aplikasi terbuka. */
 import * as db from './db.js';
-import { call } from './api.js';
+import { call, getLogin } from './api.js';
 import { blobToB64, nowIso } from './util.js';
 import { emit, pull } from './store.js';
 
@@ -28,6 +28,7 @@ export async function refresh() {
 function schedule(ms) { clearTimeout(timer); timer = setTimeout(() => kick(), Math.max(1500, ms)); }
 
 export async function kick(force = false) {
+  if (!getLogin()) { Q.authNeeded = false; return; } // sudah keluar: jangan sinkron sampai login lagi
   if (Q.running) { again = true; return; }
   Q.running = true; emit('sync');
   try {
@@ -58,8 +59,8 @@ export async function kick(force = false) {
       }
     }
     items = await refresh();
-    if (!items.some((i) => i.status !== 'gagal') && !Q.authNeeded) {
-      try { await pull(); Q.online = true; } catch (e) { if (e.code === 'NET') Q.online = false; if (e.code === 'AUTH') { Q.authNeeded = true; emit('auth'); } }
+    if (!items.some((i) => i.status !== 'gagal') && !(Q.authNeeded && !force)) {
+      try { await pull(); Q.online = true; Q.authNeeded = false; Q.lastError = ''; } catch (e) { if (e.code === 'NET') Q.online = false; if (e.code === 'AUTH') { Q.authNeeded = true; emit('auth'); } }
     }
   } finally {
     Q.running = false; emit('sync');
