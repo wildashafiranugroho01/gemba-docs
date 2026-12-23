@@ -3,7 +3,7 @@ import { CONFIG } from '../config.js';
 import { call, setLogin, isDemo } from '../api.js';
 import * as db from '../db.js';
 import { S, pull } from '../store.js';
-import { kick } from '../sync.js';
+import { kick, Q } from '../sync.js';
 import { logo, toast } from '../ui.js';
 import { esc, perangkat } from '../util.js';
 
@@ -27,6 +27,7 @@ export async function render(el, { app }) {
       await db.kvSet('lastEmail', j.user.email);
       setLogin({ sessionToken: j.sessionToken, user: j.user, exp: j.kedaluwarsa });
       S.user = j.user;
+      Q.authNeeded = false; Q.lastError = '';
       app.startSync();
       msg.innerHTML = '<span class="row"><span class="spin"></span> Mengambil data dokumen…</span>';
       try { await pull({ full: true }); } catch (e) { toast('Data belum bisa diambil: ' + e.message + '. Akan dicoba lagi otomatis.'); }
@@ -52,7 +53,7 @@ export async function render(el, { app }) {
       await loadGis();
       const box = main.querySelector('#gbtn');
       google.accounts.id.initialize({ client_id: CONFIG.OAUTH_CLIENT_ID, callback: (r) => go({ idToken: r.credential }), ux_mode: 'popup', auto_select: false, itp_support: true });
-      google.accounts.id.renderButton(box, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', locale: 'id', width: Math.min(360, box.clientWidth || 320) });
+      google.accounts.id.renderButton(box, { theme: document.documentElement.dataset.theme === 'dark' ? 'filled_black' : 'outline', size: 'large', shape: 'pill', text: 'signin_with', locale: 'id', width: Math.min(360, box.clientWidth || 320) });
     } catch (e) { msg.innerHTML = `<div class="note">${esc(e.message)}</div>`; }
   }
 }
