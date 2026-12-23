@@ -55,7 +55,7 @@ export function confirmBox(title, body, { ok = 'Ya', danger = false } = {}) {
   return new Promise((res) => {
     const b = sheet(`<h2 class="h2" style="font-size:18px">${esc(title)}</h2><p class="muted" style="margin:8px 0 16px">${esc(body)}</p>
       <div class="row"><button class="btn grow" data-v="0">Batal</button><button class="btn grow ${danger ? 'danger' : 'primary'}" data-v="1">${esc(ok)}</button></div>`, { onClose: () => res(false), label: title });
-    b.querySelectorAll('[data-v]').forEach((x) => { x.onclick = () => { const v = x.dataset.v === '1'; b.close(); res(v); }; });
+    b.querySelectorAll('[data-v]').forEach((x) => { x.onclick = () => { const v = x.dataset.v === '1'; res(v); b.close(); }; });
   });
 }
 
