@@ -3,7 +3,7 @@
  * SETIAP RILIS: naikkan VERSION di bawah. Browser membandingkan file ini; bila berbeda,
  * versi baru diunduh di latar belakang lalu aplikasi memasangnya di saat aman.
  * Permintaan ke server data (Apps Script) TIDAK disentuh di sini; antrean offline ada di js/sync.js. */
-const VERSION = '3.0.3';
+const VERSION = '3.0.4';
 const CACHE = 'gemba-' + VERSION;
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './css/app.css',
